@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ondas dentro de la zona segura de Android (círculo de radio 205) -->
   <rect width="512" height="512" fill="#e4002b"/>
-  <g fill="none" stroke="#fff" stroke-width="30">
-    <path d="M176 176A113 113 0 0 0 176 336"/>
-    <path d="M336 176A113 113 0 0 1 336 336"/>
-    <path d="M106 106A212 212 0 0 0 106 406"/>
-    <path d="M406 106A212 212 0 0 1 406 406"/>
+  <g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round">
+    <path d="M200.8 200.8A78 78 0 0 0 200.8 311.2"/>
+    <path d="M311.2 200.8A78 78 0 0 1 311.2 311.2"/>
+    <path d="M152.8 152.8A146 146 0 0 0 152.8 359.2"/>
+    <path d="M359.2 152.8A146 146 0 0 1 359.2 359.2"/>
   </g>
-  <circle cx="256" cy="256" r="40" fill="#fff"/>
+  <circle cx="256" cy="256" r="28" fill="#fff"/>
 </svg>

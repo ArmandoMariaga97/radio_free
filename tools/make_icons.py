@@ -44,4 +44,4 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for n in (180, 192, 512):
     png(f"{root}/icons/icon-{n}.png", n)
 for d, n in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144)):
-    png(f"{root}/android-tv/res/mipmap-{d}/ic_launcher.png", n)
+    png(f"{root}/android-version/res/mipmap-{d}/ic_launcher.png", n)

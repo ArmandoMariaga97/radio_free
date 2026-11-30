@@ -1,8 +1,8 @@
 .claude/
 .DS_Store
-android-tv/build/
-android-tv/*.keystore
-android-tv/keystore.pass
-android-tv/.jdk17/
+android-version/build/
+android-version/*.keystore
+android-version/keystore.pass
+android-version/.jdk17/
 *.idsig
-android-tv/assets/
+android-version/assets/

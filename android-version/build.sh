@@ -1,6 +1,6 @@
 #!/bin/bash
 # Compila y firma el APK de Radio Free para Android TV sin Gradle ni Android Studio.
-# Uso:  ./build.sh        → genera ../tv.apk (se publica con GitHub Pages)
+# Uso:  ./build.sh        → genera ../radiofree.apk (se publica con GitHub Pages)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -11,7 +11,7 @@ OUT=build
 
 # Las herramientas de Android (d8) no funcionan con Java 25: usar Java 17.
 if [ -x .jdk17/bin/java ]; then export JAVA_HOME="$PWD/.jdk17"; export PATH="$JAVA_HOME/bin:$PATH"; fi
-APK=../radiofree.apk   # publicado en .../radio_free/radiofree.apk (copia en tv.apk)
+APK=../radiofree.apk   # publicado en .../radio_free/radiofree.apk
 
 # Llave de firma (no se sube a git). La copia de respaldo vive en el llavero
 # de macOS: "Radio Free TV - keystore (base64)" y "Radio Free TV - keystore password".
@@ -62,5 +62,4 @@ echo "→ Firma"
   --v4-signing-enabled false --out "$APK" "$OUT/aligned.apk"
 "$BT/apksigner" verify "$APK"
 
-cp "$APK" ../tv.apk   # el enlace anterior de la TV sigue funcionando
 echo "✓ Listo: $(pwd)/$APK ($(du -h "$APK" | cut -f1))"

@@ -44,7 +44,7 @@ no necesita compilar nada). Luego, en el celular:
 
 ## App de Android (celular, Android TV y Android Auto)
 
-En `android-tv/` está la app nativa. Es **un solo APK** para las tres cosas:
+En `android-version/` está la app nativa. Es **un solo APK** para las tres cosas:
 
 - **Celular:** muestra la misma app web, pero el audio lo reproduce Android
   directamente, así que sigue sonando con la pantalla apagada y tiene
@@ -78,8 +78,7 @@ la Play Store; se activa una sola vez):
 **Instalar en la TV** (una sola vez se debe permitir "fuentes desconocidas"):
 
 1. En la TV, instala **Downloader** (de AFTVnews) desde la Play Store.
-2. Ábrela y escribe: `armandomariaga97.github.io/radio_free/tv.apk`
-   (es el mismo APK que `radiofree.apk`).
+2. Ábrela y escribe: `armandomariaga97.github.io/radio_free/radiofree.apk`
 3. Acepta instalar. Radio Free aparece en la fila de apps de la TV.
 
 **Control remoto (TV):** flechas para moverse, OK para reproducir/pausar,
@@ -94,14 +93,14 @@ los cortes de señal) y `Stations` (lee `stations.json`, con copia sin internet)
 **Recompilar el APK** (solo si cambias el código Android):
 
 ```bash
-android-tv/build.sh
+android-version/build.sh
 ```
 
 Requiere el SDK de Android en `/usr/local/share/android-commandlinetools` y
-Java 17 en `android-tv/.jdk17`.
+Java 17 en `android-version/.jdk17`.
 
 **Llave de firma:** no se sube a git. Está respaldada en el llavero de macOS
 (app Acceso a Llaveros) con los nombres "Radio Free TV - keystore (base64)" y
-"Radio Free TV - keystore password". Si falta `android-tv/radiofree.keystore`,
+"Radio Free TV - keystore password". Si falta `android-version/radiofree.keystore`,
 `build.sh` la restaura sola desde el llavero. Sin esa llave no se pueden
 instalar actualizaciones encima de la app ya instalada en la TV.

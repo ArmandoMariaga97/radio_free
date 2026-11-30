@@ -1,8 +1,7 @@
 # Radio Free
 
-App web personal para escuchar las emisoras de la Organización Radial Olímpica
-(Olímpica Stereo, Radio Tiempo, La Reina, Emisora Atlántico) sin los anuncios
-de las apps de terceros. Los streams son los mismos que usan las apps oficiales
+App web personal para escuchar emisoras de radio colombianas en vivo, sin los
+anuncios de las apps de terceros. Los streams son los mismos que usan las apps oficiales
 (StreamTheWorld / Triton Digital).
 
 ## Funciones

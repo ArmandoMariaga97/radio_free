@@ -1,7 +1,7 @@
 {
   "name": "Radio Free",
   "short_name": "Radio Free",
-  "description": "Emisoras de la cadena Olímpica, sin anuncios de la app.",
+  "description": "Radio colombiana en vivo, sin anuncios.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

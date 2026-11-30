@@ -1,4 +1,4 @@
-// Emisoras de la Organización Radial Olímpica (Colombia).
+// Emisoras de radio colombianas.
 // `mount` es el nombre del stream en StreamTheWorld (Triton Digital), el
 // mismo proveedor que usan las apps oficiales. Para agregar una emisora,
 // añade una línea con su marca, ciudad, frecuencia (opcional) y mount.

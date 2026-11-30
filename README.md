@@ -42,25 +42,54 @@ no necesita compilar nada). Luego, en el celular:
 - **Android (Chrome):** menú ⋮ → "Instalar app" / "Agregar a pantalla principal".
 - **iPhone (Safari):** botón Compartir → "Agregar a inicio".
 
-## Android TV
+## App de Android (celular, Android TV y Android Auto)
 
-En la carpeta `android-tv/` está una app mínima (WebView) que abre la versión
-publicada en modo TV (`?tv=1`): cuadrícula grande, foco visible y manejo con
-las flechas del control. Las emisoras se actualizan desde GitHub sin
-reinstalar el APK.
+En `android-tv/` está la app nativa. Es **un solo APK** para las tres cosas:
+
+- **Celular:** muestra la misma app web, pero el audio lo reproduce Android
+  directamente, así que sigue sonando con la pantalla apagada y tiene
+  controles en la notificación y en la pantalla de bloqueo.
+- **Android TV:** la abre en modo TV (`?tv=1`): cuadrícula grande, foco
+  visible y manejo con las flechas del control.
+- **Android Auto:** aparece "Radio Free" con tres secciones: **Favoritas**,
+  **Ciudades** (todas las ciudades y sus emisoras) y **Emisoras** (por nombre).
+  Funcionan los botones del timón y la voz ("Ok Google, pon Radio Tiempo Cali
+  en Radio Free").
+
+La lista de emisoras sale de `stations.json` publicado en GitHub Pages, así
+que al agregar una emisora aparece en todos lados sin reinstalar el APK.
+
+**Instalar en el celular:**
+
+1. En Chrome abre `armandomariaga97.github.io/radio_free/radiofree.apk`.
+2. Ábrelo y permite "instalar apps desconocidas" para Chrome (solo una vez).
+
+**Activar en Android Auto** (Android Auto oculta las apps que no vienen de
+la Play Store; se activa una sola vez):
+
+1. Ajustes → Apps → Android Auto → "Ajustes adicionales en la app"
+   (o busca "Android Auto" en los ajustes).
+2. Toca **Versión** unas 10 veces hasta que avise que se activó el modo
+   desarrollador.
+3. Menú ⋮ → **Configuración para desarrolladores** → activa
+   **Fuentes desconocidas**.
+4. Conecta el carro: Radio Free aparece en las apps de audio.
 
 **Instalar en la TV** (una sola vez se debe permitir "fuentes desconocidas"):
 
 1. En la TV, instala **Downloader** (de AFTVnews) desde la Play Store.
 2. Ábrela y escribe: `armandomariaga97.github.io/radio_free/tv.apk`
+   (es el mismo APK que `radiofree.apk`).
 3. Acepta instalar. Radio Free aparece en la fila de apps de la TV.
 
-Alternativa: la app **Send Files to TV** (en el celular y en la TV) para
-enviar `tv.apk` directamente.
+**Control remoto (TV):** flechas para moverse, OK para reproducir/pausar,
+★ con flecha derecha, Canal +/− o ⏭/⏮ para cambiar de emisora, ⏯ para
+pausar, Atrás para salir (apaga la radio).
 
-**Control remoto:** flechas para moverse, OK para reproducir/pausar, ★ con
-flecha derecha, botones Canal +/− o ⏭/⏮ para cambiar de emisora, ⏯ para
-pausar.
+**Cómo está hecha:** `MainActivity` (WebView con la app publicada),
+`RadioService` (servicio de audio y menú de Android Auto), `AacStreamPlayer`
+(reproductor AAC/AAC+ propio: arranca en ~2 s y guarda ~20 s de colchón para
+los cortes de señal) y `Stations` (lee `stations.json`, con copia sin internet).
 
 **Recompilar el APK** (solo si cambias el código Android):
 

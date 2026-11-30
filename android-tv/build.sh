@@ -11,7 +11,7 @@ OUT=build
 
 # Las herramientas de Android (d8) no funcionan con Java 25: usar Java 17.
 if [ -x .jdk17/bin/java ]; then export JAVA_HOME="$PWD/.jdk17"; export PATH="$JAVA_HOME/bin:$PATH"; fi
-APK=../tv.apk   # queda publicado en .../radio_free/tv.apk
+APK=../radiofree.apk   # publicado en .../radio_free/radiofree.apk (copia en tv.apk)
 
 # Llave de firma (no se sube a git). La copia de respaldo vive en el llavero
 # de macOS: "Radio Free TV - keystore (base64)" y "Radio Free TV - keystore password".
@@ -43,9 +43,10 @@ fi
 rm -rf "$OUT" && mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/res"
 
 echo "→ Recursos"
+mkdir -p assets && cp ../stations.json assets/stations.json   # copia sin internet
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java "$OUT/gen" \
-  -o "$OUT/unsigned.apk" "$OUT/res/res.zip"
+  -A assets -o "$OUT/unsigned.apk" "$OUT/res/res.zip"
 
 echo "→ Java"
 javac --release 11 -nowarn -Xlint:-options -cp "$JAR" -d "$OUT/classes" \
@@ -61,4 +62,5 @@ echo "→ Firma"
   --v4-signing-enabled false --out "$APK" "$OUT/aligned.apk"
 "$BT/apksigner" verify "$APK"
 
+cp "$APK" ../tv.apk   # el enlace anterior de la TV sigue funcionando
 echo "✓ Listo: $(pwd)/$APK ($(du -h "$APK" | cut -f1))"

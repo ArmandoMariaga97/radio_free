@@ -7,6 +7,7 @@ const ASSETS = [
   "styles.css",
   "app.js",
   "stations.js",
+  "stations.json",
   "manifest.webmanifest",
   "icons/icon.svg",
   "icons/icon-180.png",

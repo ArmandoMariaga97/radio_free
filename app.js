@@ -28,6 +28,10 @@ let sleepTimer = null;
 const audio = new Audio();
 audio.preload = "none";
 
+// Dentro de la app de Android, el audio lo reproduce el servicio nativo
+// (el mismo que usa Android Auto), así sigue sonando con la pantalla apagada.
+const NATIVE = window.RadioFreeNative || null;
+
 // ---------- Elementos ----------
 const $ = (id) => document.getElementById(id);
 const listEl = $("list");
@@ -129,6 +133,7 @@ function stationRow(s) {
     keepFocus(() => {
       favs.has(id) ? favs.delete(id) : favs.add(id);
       store.set("favs", [...favs]);
+      syncFavs();
       renderList();
     });
   };
@@ -182,6 +187,7 @@ function play(station) {
   wantPlaying = true;
   urlIndex = 0;
   showPlayer();
+  if (NATIVE) { setState("loading"); NATIVE.play(stationId(station)); return; }
   updateMediaSession();
   startStream();
 }
@@ -201,6 +207,7 @@ function startStream() {
 function stop(msgState = "paused") {
   wantPlaying = false;
   clearTimeout(retryTimer);
+  if (NATIVE) { NATIVE.stop(); setState(msgState); return; }
   audio.pause();
   audio.removeAttribute("src");
   audio.load();
@@ -244,7 +251,7 @@ $("btn-play").onclick = togglePlay;
 
 // ---------- Controles de pantalla de bloqueo / auriculares ----------
 function updateMediaSession() {
-  if (!("mediaSession" in navigator) || !current) return;
+  if (NATIVE || !("mediaSession" in navigator) || !current) return;
   navigator.mediaSession.metadata = new MediaMetadata({
     title: label(current),
     artist: current.freq ? `${current.freq} FM · En vivo` : "En vivo",
@@ -262,7 +269,7 @@ function neighbor(step) {
   return pool[(i + step + pool.length) % pool.length];
 }
 
-if ("mediaSession" in navigator) {
+if ("mediaSession" in navigator && !NATIVE) {
   const ms = navigator.mediaSession;
   const set = (action, fn) => { try { ms.setActionHandler(action, fn); } catch {} };
   set("play", () => { if (current) { retries = 0; play(current); } });
@@ -271,6 +278,23 @@ if ("mediaSession" in navigator) {
   set("previoustrack", () => play(neighbor(-1)));
   set("nexttrack", () => play(neighbor(1)));
 }
+
+// ---------- Puente con la app nativa (Android) ----------
+// Las favoritas se copian a la app para mostrarlas en Android Auto.
+function syncFavs() {
+  try { NATIVE?.setFavorites(JSON.stringify([...favs])); } catch {}
+}
+
+// La app avisa cada cambio de estado (también si se controla desde el carro,
+// la notificación o los audífonos).
+window.rfNativeState = (st) => {
+  if (!st) return;
+  const station = STATIONS.find((s) => stationId(s) === st.mount);
+  if (station) { current = station; store.set("last", st.mount); showPlayer(); }
+  const state = st.state === "stopped" ? "paused" : st.state;
+  wantPlaying = state === "playing" || state === "loading";
+  if (current) setState(state);
+};
 
 // ---------- Temporizador para apagar ----------
 const SLEEP_STEPS = [0, 15, 30, 60, 90]; // minutos
@@ -405,6 +429,10 @@ if (TV) {
 renderFilters();
 renderList();
 if (current) { showPlayer(); setState("paused", TV ? "Pulsa OK para escuchar" : "Toca ▶ para escuchar"); updateMediaSession(); }
+if (NATIVE) {
+  syncFavs();
+  try { window.rfNativeState(JSON.parse(NATIVE.getState())); } catch {}
+}
 if (TV) focusEl(listEl.querySelector(".station.active") || listEl.querySelector(".station") || filtersEl.querySelector(".chip"));
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

@@ -5,3 +5,4 @@ android-tv/*.keystore
 android-tv/keystore.pass
 android-tv/.jdk17/
 *.idsig
+android-tv/assets/

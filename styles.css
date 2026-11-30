@@ -234,3 +234,42 @@ button { font: inherit; color: inherit; }
   .top, .filters, .list { max-width: 640px; margin-left: auto; margin-right: auto; }
   .player { max-width: 624px; margin: 0 auto; }
 }
+
+/* Foco visible para teclado y control remoto */
+.chip:focus-visible, .station:focus-visible, .fav:focus-visible,
+.icon-btn:focus-visible, .play-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---------- Modo TV (Android TV, ?tv=1) ---------- */
+html.tv body { padding-bottom: 130px; }
+html.tv #search { display: none; }
+html.tv .top { padding-top: 24px; }
+html.tv .top h1 { margin-bottom: 4px; font-size: 32px; }
+html.tv .top, html.tv .filters, html.tv .list { max-width: 1100px; margin-left: auto; margin-right: auto; }
+html.tv .filters { padding-top: 12px; overflow: visible; flex-wrap: wrap; }
+html.tv .chip { font-size: 17px; padding: 10px 18px; }
+
+html.tv .list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding-bottom: 20px;
+}
+html.tv .section-title { grid-column: 1 / -1; font-size: 15px; margin: 16px 4px 0; }
+html.tv .empty { grid-column: 1 / -1; font-size: 20px; }
+html.tv .station { margin: 0; padding: 12px; transition: transform 0.12s, background 0.12s; }
+html.tv .st-city { font-size: 19px; }
+html.tv .st-brand { font-size: 14px; }
+
+/* En la TV el foco se ve siempre (no solo con :focus-visible) */
+html.tv .station:focus, html.tv .station.tv-focus { outline: 3px solid #fff; outline-offset: 2px; background: var(--surface-2); transform: scale(1.04); }
+html.tv .chip:focus, html.tv .fav:focus, html.tv .icon-btn:focus, html.tv .play-btn:focus,
+html.tv .tv-focus { outline: 3px solid #fff; outline-offset: 3px; }
+html.tv .fav:focus, html.tv .fav.tv-focus { color: #ffc23d; }
+
+html.tv .player { max-width: 1084px; margin: 0 auto; left: 16px; right: 16px; bottom: 16px; padding: 12px 16px; }
+html.tv .p-title { font-size: 20px; }
+html.tv .p-status { font-size: 15px; }
+html.tv .st-brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

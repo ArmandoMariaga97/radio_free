@@ -57,7 +57,8 @@ function renderFilters() {
     b.className = "chip";
     b.textContent = text;
     b.setAttribute("aria-pressed", String(filter === key));
-    b.onclick = () => { filter = key; store.set("filter", key); renderFilters(); renderList(); };
+    b.dataset.fk = "chip:" + key;
+    b.onclick = () => keepFocus(() => { filter = key; store.set("filter", key); renderFilters(); renderList(); });
     filtersEl.appendChild(b);
   }
 }
@@ -103,6 +104,7 @@ function stationRow(s) {
   row.className = "station";
   row.style.setProperty("--brand", BRANDS[s.brand].color);
   row.dataset.id = id;
+  row.dataset.fk = "row:" + id;
   row.setAttribute("role", "button");
   row.tabIndex = 0;
   if (current && stationId(current) === id) {
@@ -120,12 +122,17 @@ function stationRow(s) {
       <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke-linejoin="round"/></svg>
     </button>`;
 
-  row.querySelector(".fav").onclick = (e) => {
+  const favBtn = row.querySelector(".fav");
+  favBtn.dataset.fk = "fav:" + id;
+  favBtn.onclick = (e) => {
     e.stopPropagation();
-    favs.has(id) ? favs.delete(id) : favs.add(id);
-    store.set("favs", [...favs]);
-    renderList();
+    keepFocus(() => {
+      favs.has(id) ? favs.delete(id) : favs.add(id);
+      store.set("favs", [...favs]);
+      renderList();
+    });
   };
+  favBtn.onkeydown = (e) => e.stopPropagation(); // que Enter no active también la fila
   const select = () => {
     if (current && stationId(current) === id && wantPlaying) togglePlay();
     else play(s);
@@ -299,10 +306,106 @@ searchEl.addEventListener("input", () => {
   renderList();
 });
 
+// ---------- Modo TV (control remoto) ----------
+// La app de Android TV abre la página con ?tv=1.
+const TV = /[?&]tv=1\b/.test(location.search) || /RadioFreeTV/.test(navigator.userAgent);
+
+// Enfoca un elemento y lo marca (el :focus no siempre se pinta en WebView).
+function focusEl(el) {
+  if (!el) return;
+  document.querySelector(".tv-focus")?.classList.remove("tv-focus");
+  el.classList.add("tv-focus");
+  el.focus({ preventScroll: true });
+}
+
+// Re-dibuja sin perder el elemento enfocado (importante con el control remoto).
+function keepFocus(fn) {
+  const fk = document.activeElement?.dataset?.fk;
+  fn();
+  if (fk) {
+    const el = document.querySelector(`[data-fk="${CSS.escape(fk)}"]`) || listEl.querySelector(".station");
+    focusEl(el);
+  }
+}
+
+// Navegación con las flechas: elige el elemento más cercano en esa dirección.
+function focusables() {
+  return [...document.querySelectorAll(".chip, .station, .fav, #btn-sleep, #btn-play")]
+    .filter((el) => el.offsetParent !== null || el.closest(".player:not([hidden])"));
+}
+
+function moveFocus(dir) {
+  const from = document.activeElement;
+  const items = focusables();
+  if (!items.includes(from)) { focusEl(listEl.querySelector(".station.active") || items[0]); return; }
+  if (!from.closest(".player")) lastListFocus = from;
+  // La ★ está dentro de la fila: derecha entra a ella, izquierda vuelve a la fila.
+  if (dir === "ArrowRight" && from.classList.contains("station")) { focusEl(from.querySelector(".fav")); return; }
+  if (dir === "ArrowLeft" && from.classList.contains("fav")) { focusEl(from.closest(".station")); return; }
+  // Desde el reproductor, "arriba" vuelve a donde estabas en la lista.
+  if (dir === "ArrowUp" && from.closest(".player") && lastListFocus?.isConnected) {
+    focusEl(lastListFocus);
+    lastListFocus.scrollIntoView({ block: "center", behavior: "smooth" });
+    return;
+  }
+  const a = from.getBoundingClientRect();
+  const vertical = dir === "ArrowUp" || dir === "ArrowDown";
+  const inPlayer = !!from.closest(".player");
+  // El reproductor se mueve solo con izquierda/derecha; la lista, entre sí.
+  // Arriba/abajo nunca caen en la ★ (se llega a ella con derecha desde la fila).
+  const pool = items.filter((el) =>
+    !!el.closest(".player") === inPlayer &&
+    !(vertical && el.classList.contains("fav") && !from.classList.contains("fav")));
+  let best = null, bestScore = Infinity;
+  for (const el of pool) {
+    if (el === from) continue;
+    const b = el.getBoundingClientRect();
+    // distancia entre bordes en la dirección pedida (debe ser >= 0)
+    const gap = { ArrowUp: a.top - b.bottom, ArrowDown: b.top - a.bottom,
+                  ArrowLeft: a.left - b.right, ArrowRight: b.left - a.right }[dir];
+    if (gap < -4) continue;
+    // ¿se solapan en el eje perpendicular? (misma fila / misma columna)
+    const overlap = vertical
+      ? Math.min(a.right, b.right) - Math.max(a.left, b.left)
+      : Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    const cross = vertical
+      ? Math.abs((b.left + b.right) / 2 - (a.left + a.right) / 2)
+      : Math.abs((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2);
+    // Preferir los que están alineados; luego los más cercanos.
+    const score = (overlap > 0 ? 0 : 100000) + Math.max(gap, 0) * 4 + cross;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  // Al final de la lista, "abajo" baja al reproductor.
+  if (!best && dir === "ArrowDown" && !inPlayer && !playerEl.hidden) best = $("btn-play");
+  if (best) {
+    focusEl(best);
+    if (!best.closest(".player")) best.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+  }
+}
+
+// Llamado desde la app de Android TV con el botón play/pausa del control.
+window.rfToggle = () => {
+  if (current) togglePlay();
+  else { const first = visibleStations()[0] || STATIONS[0]; play(first); }
+};
+
+let lastListFocus = null;
+
+if (TV) {
+  document.documentElement.classList.add("tv");
+  document.addEventListener("keydown", (e) => {
+    if (e.key.startsWith("Arrow")) { e.preventDefault(); moveFocus(e.key); }
+    else if (e.key === "MediaPlayPause" || e.key === "MediaPlay" || e.key === "MediaPause") { e.preventDefault(); window.rfToggle(); }
+    else if (e.key === "MediaTrackNext" || e.key === "ChannelUp") { e.preventDefault(); play(neighbor(1)); }
+    else if (e.key === "MediaTrackPrevious" || e.key === "ChannelDown") { e.preventDefault(); play(neighbor(-1)); }
+  });
+}
+
 // ---------- Inicio ----------
 renderFilters();
 renderList();
-if (current) { showPlayer(); setState("paused", "Toca ▶ para escuchar"); updateMediaSession(); }
+if (current) { showPlayer(); setState("paused", TV ? "Pulsa OK para escuchar" : "Toca ▶ para escuchar"); updateMediaSession(); }
+if (TV) focusEl(listEl.querySelector(".station.active") || listEl.querySelector(".station") || filtersEl.querySelector(".chip"));
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -1,2 +1,6 @@
 .claude/
 .DS_Store
+android-tv/build/
+android-tv/*.keystore
+android-tv/keystore.pass
+android-tv/.jdk17/

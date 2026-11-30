@@ -13,15 +13,31 @@ OUT=build
 if [ -x .jdk17/bin/java ]; then export JAVA_HOME="$PWD/.jdk17"; export PATH="$JAVA_HOME/bin:$PATH"; fi
 APK=../tv.apk   # queda publicado en .../radio_free/tv.apk
 
-# Llave de firma: se crea una sola vez y se guarda aquí (no se sube a git).
-# Guárdala bien: para instalar actualizaciones encima hay que firmar con la misma.
+# Llave de firma (no se sube a git). La copia de respaldo vive en el llavero
+# de macOS: "Radio Free TV - keystore (base64)" y "Radio Free TV - keystore password".
+# Para instalar actualizaciones encima hay que firmar siempre con la misma llave.
 KS=radiofree.keystore
 PASSFILE=keystore.pass
+KC_KS="Radio Free TV - keystore (base64)"
+KC_PASS="Radio Free TV - keystore password"
+
+if [ ! -f "$KS" ] && security find-generic-password -a radiofree -s "$KC_KS" >/dev/null 2>&1; then
+  echo "→ Restaurando la llave de firma desde el llavero"
+  security find-generic-password -a radiofree -s "$KC_KS" -w | base64 -D > "$KS"
+fi
+if [ ! -f "$PASSFILE" ] && security find-generic-password -a radiofree -s "$KC_PASS" >/dev/null 2>&1; then
+  # Contraseña en un archivo temporal que se borra al terminar.
+  PASSFILE=$(mktemp); trap 'rm -f "$PASSFILE"' EXIT
+  security find-generic-password -a radiofree -s "$KC_PASS" -w > "$PASSFILE"
+fi
+
 if [ ! -f "$KS" ]; then
-  echo "→ Creando llave de firma ($KS)"
+  echo "→ Creando llave de firma nueva ($KS) y guardándola en el llavero"
   head -c 18 /dev/urandom | base64 | tr -d '/+=' > "$PASSFILE"
   keytool -genkeypair -keystore "$KS" -alias radiofree -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass "$(cat $PASSFILE)" -keypass "$(cat $PASSFILE)" -dname "CN=Radio Free" >/dev/null 2>&1
+  security add-generic-password -U -a radiofree -s "$KC_PASS" -w "$(cat $PASSFILE)"
+  security add-generic-password -U -a radiofree -s "$KC_KS" -w "$(base64 -i $KS)"
 fi
 
 rm -rf "$OUT" && mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/res"

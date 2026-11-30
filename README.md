@@ -70,6 +70,10 @@ android-tv/build.sh
 ```
 
 Requiere el SDK de Android en `/usr/local/share/android-commandlinetools` y
-Java 17 en `android-tv/.jdk17`. La llave de firma (`android-tv/radiofree.keystore`
-y `keystore.pass`) no se sube a git: guarda una copia, porque sin ella no se
-pueden instalar actualizaciones encima de la app ya instalada.
+Java 17 en `android-tv/.jdk17`.
+
+**Llave de firma:** no se sube a git. Está respaldada en el llavero de macOS
+(app Acceso a Llaveros) con los nombres "Radio Free TV - keystore (base64)" y
+"Radio Free TV - keystore password". Si falta `android-tv/radiofree.keystore`,
+`build.sh` la restaura sola desde el llavero. Sin esa llave no se pueden
+instalar actualizaciones encima de la app ya instalada en la TV.

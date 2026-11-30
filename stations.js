@@ -2,8 +2,7 @@
 // Android para el celular, la TV y Android Auto). Para agregar una emisora,
 // añade una línea allí con su marca, ciudad, frecuencia (opcional) y mount.
 
-const data = await fetch(new URL("stations.json", import.meta.url), { cache: "no-cache" })
-  .then((r) => r.json());
+const data = window.RF_DATA; // lo carga boot.js antes de iniciar la app
 
 export const BRANDS = data.brands;
 export const STATIONS = data.stations;

@@ -1,11 +1,12 @@
 // Guarda la interfaz para que abra rápido y sin conexión.
 // Los streams de audio nunca pasan por la caché.
-const CACHE = "radio-free-v4";
+const CACHE = "radio-free-v5";
 const ASSETS = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
+  "boot.js",
   "stations.js",
   "stations.json",
   "manifest.webmanifest",

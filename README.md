@@ -78,7 +78,8 @@ la Play Store; se activa una sola vez):
 **Instalar en la TV** (una sola vez se debe permitir "fuentes desconocidas"):
 
 1. En la TV, instala **Downloader** (de AFTVnews) desde la Play Store.
-2. Ábrela y escribe: `armandomariaga97.github.io/radio_free/radiofree.apk`
+2. Ábrela y escribe el código **`4837856`** (equivale a `aftv.news/4837856`;
+   también sirve la URL completa `armandomariaga97.github.io/radio_free/radiofree.apk`).
 3. Acepta instalar. Radio Free aparece en la fila de apps de la TV.
 
 **Control remoto (TV):** flechas para moverse, OK para reproducir/pausar,

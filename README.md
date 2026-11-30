@@ -42,3 +42,34 @@ no necesita compilar nada). Luego, en el celular:
 
 - **Android (Chrome):** menú ⋮ → "Instalar app" / "Agregar a pantalla principal".
 - **iPhone (Safari):** botón Compartir → "Agregar a inicio".
+
+## Android TV
+
+En la carpeta `android-tv/` está una app mínima (WebView) que abre la versión
+publicada en modo TV (`?tv=1`): cuadrícula grande, foco visible y manejo con
+las flechas del control. Las emisoras se actualizan desde GitHub sin
+reinstalar el APK.
+
+**Instalar en la TV** (una sola vez se debe permitir "fuentes desconocidas"):
+
+1. En la TV, instala **Downloader** (de AFTVnews) desde la Play Store.
+2. Ábrela y escribe: `armandomariaga97.github.io/radio_free/tv.apk`
+3. Acepta instalar. Radio Free aparece en la fila de apps de la TV.
+
+Alternativa: la app **Send Files to TV** (en el celular y en la TV) para
+enviar `tv.apk` directamente.
+
+**Control remoto:** flechas para moverse, OK para reproducir/pausar, ★ con
+flecha derecha, botones Canal +/− o ⏭/⏮ para cambiar de emisora, ⏯ para
+pausar.
+
+**Recompilar el APK** (solo si cambias el código Android):
+
+```bash
+android-tv/build.sh
+```
+
+Requiere el SDK de Android en `/usr/local/share/android-commandlinetools` y
+Java 17 en `android-tv/.jdk17`. La llave de firma (`android-tv/radiofree.keystore`
+y `keystore.pass`) no se sube a git: guarda una copia, porque sin ella no se
+pueden instalar actualizaciones encima de la app ya instalada.

@@ -273,3 +273,4 @@ html.tv .player { max-width: 1084px; margin: 0 auto; left: 16px; right: 16px; bo
 html.tv .p-title { font-size: 20px; }
 html.tv .p-status { font-size: 15px; }
 html.tv .st-brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.tv .top { position: static; }

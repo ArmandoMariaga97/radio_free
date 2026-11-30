@@ -42,7 +42,7 @@ echo "→ DEX"
 echo "→ Firma"
 "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 "$BT/apksigner" sign --ks "$KS" --ks-key-alias radiofree --ks-pass "file:$PASSFILE" \
-  --out "$APK" "$OUT/aligned.apk"
+  --v4-signing-enabled false --out "$APK" "$OUT/aligned.apk"
 "$BT/apksigner" verify "$APK"
 
 echo "✓ Listo: $(pwd)/$APK ($(du -h "$APK" | cut -f1))"
